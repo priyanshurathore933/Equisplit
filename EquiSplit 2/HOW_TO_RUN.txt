@@ -1,0 +1,226 @@
+═══════════════════════════════════════════════════════════════
+  EquiSplit — HOW TO RUN (Complete Step-by-Step Guide)
+  Read this top to bottom. Do EVERY step in order.
+═══════════════════════════════════════════════════════════════
+
+YOUR CREDENTIALS (already set in all files)
+───────────────────────────────────────────
+  MySQL user    : root
+  MySQL password: 0908
+  Database name : equisplit
+  Backend port  : 8080
+
+
+══════════════════════════════════════════
+  PART 1 — SET UP MYSQL (do this once)
+══════════════════════════════════════════
+
+1. Open MySQL Workbench on your computer.
+
+2. Connect to your local MySQL server
+   (click the box that says "Local instance MySQL80" or similar).
+
+3. In the top menu, click File → Open SQL Script
+   Navigate to this file:  EquiSplit/database_setup.sql
+   Click Open.
+
+4. Press the lightning bolt ⚡ button (or Ctrl+Shift+Enter) to run it.
+
+5. You should see at the bottom:
+     status: "Database ready!"
+     total_rows: 20
+
+   This creates the equisplit database and the expenses table
+   with 20 sample rows so the ML model can train immediately.
+
+   ✅ MySQL is ready.
+
+
+══════════════════════════════════════════
+  PART 2 — RUN THE SPRING BOOT BACKEND
+══════════════════════════════════════════
+
+The backend lives in the folder:  EquiSplit/equisplit-backend/
+
+─── Step 1: Open the backend in IntelliJ ───────────────────────
+
+1. Open IntelliJ IDEA.
+2. Click  File → Open
+3. Navigate to the folder:  EquiSplit/equisplit-backend
+4. Select the folder (NOT a file inside it), click OK / Open.
+5. A popup may ask "Trust project?" → click Trust Project.
+6. A yellow bar may appear at the bottom saying
+   "Maven build scripts found" → click Load.
+7. Wait 1–3 minutes for IntelliJ to download all dependencies.
+   You can watch the progress bar at the bottom of the screen.
+   (It downloads Spring Boot, Hibernate, Smile ML library etc.)
+
+─── Step 2: Run the backend ────────────────────────────────────
+
+1. In the left panel (Project tree), expand:
+     src → main → java → com.example.equisplitbackend
+2. Double-click  EquisplitBackendApplication.java
+3. You will see  public static void main(String[] args)
+4. Click the green ▶ triangle in the LEFT margin of that line.
+   Select  "Run 'EquisplitBackendApplication.main()'"
+
+5. The console at the bottom opens.
+   Wait for this line to appear:
+     ✅ EquiSplit Backend running on http://localhost:8080
+
+6. Test it: open your web browser and go to:
+     http://localhost:8080/api/expenses/health
+   You should see:   UP
+
+   ✅ Backend is running. KEEP THIS WINDOW OPEN.
+
+
+══════════════════════════════════════════
+  PART 3 — RUN THE JAVAFX FRONTEND
+══════════════════════════════════════════
+
+The frontend is ONE file:  EquiSplit/src/Main.java
+This is a simple IntelliJ project (no Maven, same as your old setup).
+
+─── Step 1: Open the frontend project ──────────────────────────
+
+1. Open a NEW IntelliJ window:
+   (From the existing IntelliJ window: File → New Window)
+   OR just open IntelliJ again.
+
+2. Click  File → Open
+3. Navigate to the folder:  EquiSplit
+   (the ROOT folder — NOT equisplit-backend)
+4. Select it, click OK.
+5. Trust Project if asked.
+
+─── Step 2: Add JavaFX library (if not added already) ──────────
+
+Your old project already had JavaFX set up. To check:
+
+1. Click  File → Project Structure  (or Ctrl+Alt+Shift+S)
+2. Click  Libraries  on the left.
+3. If you see "javafx" in the list → ✅ skip to Step 3.
+4. If NOT, click the  +  button → Java
+   Navigate to your JavaFX SDK lib folder.
+   (Usually: C:\Program Files\Java\javafx-sdk-21\lib  on Windows)
+   (Or wherever you extracted JavaFX SDK)
+   Select ALL .jar files inside the lib folder → OK → Apply → OK.
+
+─── Step 3: Add MySQL connector jar ────────────────────────────
+
+Your old project had mysql-connector as a jar.
+
+1. File → Project Structure → Libraries → click +  → Java
+2. Find your mysql-connector-j-8.x.x.jar file.
+   (Check your old EquiSpilt project's libraries folder —
+    it will be in .idea/libraries or where you added it before)
+3. Click OK → Apply → OK.
+
+─── Step 4: Set VM options for JavaFX ──────────────────────────
+
+1. Click  Run → Edit Configurations
+2. Click  + → Application
+3. Name it: EquiSplit
+4. Main class: Main
+5. In the  VM options  box paste this (all on one line):
+   --module-path "C:\path\to\javafx-sdk\lib" --add-modules javafx.controls,javafx.fxml
+   (Replace the path with YOUR actual JavaFX lib folder path)
+6. Click OK.
+
+─── Step 5: Run ────────────────────────────────────────────────
+
+1. Open  src/Main.java
+2. Click the green ▶ triangle next to  public static void main
+3. The EquiSplit window will open!
+
+   ✅ The app is running.
+
+
+══════════════════════════════════════════
+  WHAT YOU WILL SEE IN THE APP
+══════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│  💰 EquiSplit    Smart Expense Manager     ⚙ Backend: 🟢    │
+├──────────────┬──────────────────────────────────────────────┤
+│              │  📋 All Expenses                             │
+│  ➕ Add       │  ┌────┬─────────┬────────────┬────────────┐  │
+│  Expense     │  │ ID │ Amount  │ Description│  Friend    │  │
+│  Form        │  ├────┼─────────┼────────────┼────────────┤  │
+│              │  │  1 │ ₹1200   │ Rent       │  Alice     │  │
+│  ✅ Add       │  │  2 │ ₹450    │ Groceries  │  Bob       │  │
+│  🗑 Delete    │  └────┴─────────┴────────────┴────────────┘  │
+│  🔮 Predict   ├──────────────────────────────────────────────┤
+│  🔄 Refresh   │  🤝 Split Bill — Equal Share Per Friend       │
+│              │  ┌──────────┐ ┌──────────┐ ┌──────────┐     │
+│              │  │ 👤 Alice  │ │ 👤 Bob    │ │ 👤 Charlie│     │
+│              │  │ Share:₹X │ │ Share:₹X │ │ Share:₹X │     │
+│              │  │ Tagged:₹Y│ │ Tagged:₹Y│ │ Tagged:₹Y│     │
+│              │  │ ⬆ Owes:₹Z│ │ ✅ Settled│ │ ⬇ Gets ₹Z│     │
+│              │  └──────────┘ └──────────┘ └──────────┘     │
+├──────────────┴──────────────────────────────────────────────┤
+│  💵 Total: ₹X,XXX   📦 Expenses: 20   🔮 Predicted: ₹XXX   │
+└─────────────────────────────────────────────────────────────┘
+
+HOW SPLIT BILL WORKS:
+  - Grand Total of ALL expenses is divided equally by number of friends.
+  - Each friend card shows:
+      • Equal share  = Grand Total ÷ number of unique friends
+      • Tagged spend = total of expenses where their name appears
+      • "Owes ₹X"    = they were tagged for less than their share
+      • "Gets back ₹X" = they covered more than their share
+      • "✅ Settled"  = exactly balanced
+
+
+══════════════════════════════════════════
+  QUICK TROUBLESHOOTING
+══════════════════════════════════════════
+
+PROBLEM: MySQL connection error
+FIX: Make sure MySQL server is running. In Windows search for
+     "Services", find "MySQL80", right-click → Start.
+
+PROBLEM: Backend shows 🔴 Offline
+FIX: You need to run equisplit-backend in IntelliJ FIRST.
+     The JavaFX app works without it (JDBC still works)
+     but ML prediction needs it.
+
+PROBLEM: JavaFX window doesn't open / crash on startup
+FIX: VM options are missing. Redo Part 3 Step 4.
+
+PROBLEM: "Access denied for user root"
+FIX: Wrong password. Check that SANADANG is your actual
+     MySQL root password. If not, change it in:
+       EquiSplit/src/Main.java          → DB_PASS = "yourpassword"
+       equisplit-backend/src/.../application.properties → spring.datasource.password=yourpassword
+
+PROBLEM: Table is empty on startup
+FIX: You forgot to run database_setup.sql. Do Part 1 again.
+
+PROBLEM: Smile library download fails
+FIX: Make sure you have internet connection when IntelliJ
+     first loads the Maven project. It downloads automatically.
+
+
+══════════════════════════════════════════
+  FILE STRUCTURE EXPLAINED
+══════════════════════════════════════════
+
+EquiSplit/                           ← ROOT FOLDER
+│
+├── database_setup.sql               ← Run in MySQL Workbench FIRST
+├── HOW_TO_RUN.txt                   ← This file
+│
+├── src/
+│   └── Main.java                    ← The entire JavaFX desktop app
+│                                      (add, delete, table, split bill, predict)
+│
+└── equisplit-backend/               ← Spring Boot project (open separately in IntelliJ)
+    ├── pom.xml                      ← Maven config (downloads Spring Boot + Smile ML)
+    └── src/main/java/com/example/equisplitbackend/
+        ├── EquisplitBackendApplication.java  ← Run this to start backend
+        ├── Expense.java                      ← Hibernate entity (maps to DB table)
+        ├── ExpenseRepository.java            ← Spring Data JPA (CRUD auto-generated)
+        ├── ExpenseController.java            ← REST endpoints
+        └── MLService.java                    ← Smile OLS Linear Regression model

@@ -1,0 +1,18 @@
+# IntelliJ
+.idea/
+
+# VS Code
+.vscode/
+
+# Maven
+target/
+
+# MacOS
+.DS_Store
+__MACOSX/
+
+# Logs
+*.log
+
+# Environment
+.env
